@@ -29,6 +29,7 @@
     <a href="#fw">fw</a>
     <a href="#canary">canary</a>
     <a href="#guard">guard</a>
+    <a href="#sidechannel">sidechannel</a>
     <a href="#how">How it works</a>
     <a href="#trouble">Troubleshooting</a>
     <a href="#remove">Uninstall</a>
@@ -50,7 +51,7 @@ sentinel --version">curl -fsSLO https://YOUR-SITE-ADDRESS/downloads/sentinel-lin
 curl -fsSL https://YOUR-SITE-ADDRESS/downloads/sentinel-linux-x86_64.sha256 | sha256sum -c
 sudo install -m 755 sentinel-linux-x86_64 /usr/local/bin/sentinel
 sentinel --version</code><button type="button">Copy</button></div>
-  <p>The checksum line must print <code>OK</code>. The last line should print <code>sentinel 0.2.0</code>.</p>
+  <p>The checksum line must print <code>OK</code>. The last line should print <code>sentinel 0.3.0</code>.</p>
 
   <h2 id="dashboard">Dashboard</h2>
   <div class="cmd"><code>sudo sentinel dashboard --canary ~/Documents</code><button type="button">Copy</button></div>
@@ -122,11 +123,30 @@ cat reply.txt | sentinel guard -</code><button type="button">Copy</button></div>
   </ul>
   <p><code>--redact</code> prints the text with every secret replaced by <code>[REDACTED]</code>. For scripts, the exit code is 0 when the text is clean, 1 when something was found, and 2 if the input could not be read.</p>
 
+  <h2 id="sidechannel">sidechannel</h2>
+  <p>Detects programs that spy on the processor's cache. Attacks such as Flush+Reload and Prime+Probe steal secrets, like encryption keys or what you type, by timing how fast memory answers. To work, the attacker has to hammer the cache in a tight loop, and that shows up in the CPU's own hardware counters: one thread uses a whole core, and almost every memory lookup misses the cache.</p>
+  <div class="cmd"><code>sudo sentinel sidechannel
+sudo sentinel sidechannel --selftest
+sudo sentinel sidechannel --verbose</code><button type="button">Copy</button></div>
+  <p>The dashboard runs it for you. For <code>watch</code>, add <code>--cache</code>.</p>
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr><td><code>--selftest</code></td><td>Runs a harmless cache flush/reload loop on your own computer and checks that Sentinel catches it. Exit code 0 means caught, 1 not caught, 2 this computer cannot run the detector.</td></tr>
+    <tr><td><code>--verbose</code></td><td>Prints the measured numbers for the busiest programs every second, so you can see what normal looks like on your machine.</td></tr>
+    <tr><td><code>--mpki N</code></td><td>Cache misses per 1000 instructions that count as suspicious. Default 20.</td></tr>
+    <tr><td><code>--ratio F</code></td><td>Share of cache lookups that miss, from 0 to 1. Default 0.6.</td></tr>
+    <tr><td><code>--windows N</code></td><td>How many seconds in a row a program must look suspicious before you are alerted. Default 3.</td></tr>
+    <tr><td><code>--interval MS</code></td><td>Length of each measurement. Default 1000.</td></tr>
+  </table>
+  <p><b>Needs real hardware counters.</b> Most virtual machines, including many cloud servers, do not provide them. Sentinel then says so once and carries on with everything else. It needs <code>sudo</code>, or a lower limit set with <code>sudo sysctl kernel.perf_event_paranoid=1</code>.</p>
+  <p><b>False alarms.</b> Heavy memory benchmarks and some scientific programs can look similar. Alerts say which program and show the numbers. If you trust it, run <code>sentinel fw allow NAME</code> and Sentinel will leave it alone. The default limits are cautious starting points: run <code>--selftest</code> and <code>--verbose</code> on your own machine, and adjust them if needed.</p>
+
   <h2 id="how">How it works</h2>
   <ul class="plain">
     <li><b>New programs:</b> with root, the kernel tells Sentinel the instant any program starts, so even one that runs for a few milliseconds is seen.</li>
     <li><b>New connections:</b> with root, a tiny program inside the kernel reports every new connection together with the exact program that made it, even ones that are abandoned within a millisecond.</li>
     <li><b>File changes:</b> the kernel notifies Sentinel as files are written. Encryption is spotted because encrypted data looks completely random.</li>
+    <li><b>Cache spying:</b> every second Sentinel counts instructions, cache lookups and cache misses for the busiest threads, using the processor's performance counters. A thread that stays far above normal for several seconds is reported.</li>
     <li><b>Without root:</b> Sentinel says so and falls back to checking twice a second.</li>
   </ul>
   <p>Settings, the allowlist and folder fingerprints are stored in <code>~/.sentinel</code> of the user running Sentinel. With <code>sudo</code> that is usually root's folder. Set <code>SENTINEL_HOME</code> to a folder of your choice if you want one shared location.</p>
@@ -150,7 +170,7 @@ cat reply.txt | sentinel guard -</code><button type="button">Copy</button></div>
 rm -rf ~/.sentinel</code><button type="button">Copy</button></div>
   <p>If you used <code>canary init</code>, also delete the three decoy files it left in each folder: <code>_IMPORTANT_passwords.txt</code>, <code>_tax_records_backup.txt</code> and <code>_do_not_delete.txt</code>. If you ran Sentinel with <code>sudo</code>, remove <code>/root/.sentinel</code> as well.</p>
 
-  <div class="note"><b>Honest limits.</b> Sentinel uses simple rules, so a determined attacker can get around it, and very short-lived activity can be missed without root. It does not replace an antivirus.</div>
+  <div class="note"><b>Honest limits.</b> Sentinel uses simple rules, so a determined attacker can get around it, and very short-lived activity can be missed without root. Cache spying detection is a heuristic and needs real hardware counters. It does not replace an antivirus.</div>
 
   <footer>
     <span>© 2026 Yashsingh Chauhan</span>

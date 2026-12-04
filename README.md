@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-15803d">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-15803d">
   <img alt="platform" src="https://img.shields.io/badge/platform-Linux%20x86--64-1f2937">
   <img alt="dependencies" src="https://img.shields.io/badge/dependencies-none-1f2937">
   <img alt="language" src="https://img.shields.io/badge/built%20with-Rust-b7410e">
@@ -31,6 +31,7 @@ Sentinel watches your machine for the things that actually hurt: unknown program
 | **Watches programs** | Sees every new program the instant it starts, even ones that live for a few milliseconds, and flags the suspicious ones: running from `/tmp`, deleted after launch, miner and backdoor names, reverse-shell command lines. |
 | **Watches the network** | Reports every new outgoing connection together with the exact program that made it. Flags backdoor and mining-pool ports. Optional strict mode flags anything not on your allowlist. |
 | **Stops ransomware early** | Hides decoy files in a folder and watches them. Alerts when a decoy is touched, when many files change at once, or when files suddenly look encrypted. Can pause the offending program for you. |
+| **Spots cache spying** | Counts the CPU's hardware cache misses for the busiest programs and alerts when one hammers the cache the way Flush+Reload and Prime+Probe attacks do. Needs real hardware counters (most virtual machines have none). Includes a `--selftest`. |
 | **Guards AI use** | Scans text for passwords and API keys, prompt-injection tricks and dangerous commands before you paste it into an AI tool or run it. Never prints a secret in full. |
 | **Dashboard** | A local web page with an all-clear or needs-attention banner, live activity, who is talking to the internet, and a text checker. |
 
@@ -45,7 +46,7 @@ sudo install -m 755 sentinel-linux-x86_64 /usr/local/bin/sentinel
 sentinel --version
 ```
 
-The checksum line must print `OK`, and the last line should print `sentinel 0.2.0`.
+The checksum line must print `OK`, and the last line should print `sentinel 0.3.0`.
 
 ## Quick start
 
@@ -70,6 +71,7 @@ Leave the terminal open. Press `Ctrl-C` to stop. The dashboard starts every moni
 | `sentinel canary init DIR` | Creates decoy files and fingerprints the folder. |
 | `sentinel canary watch DIR` | Watches the folder for ransomware behaviour. Options: `--freeze`, `--mass N`. |
 | `sentinel canary check DIR` | Lists changed, new and missing files since the fingerprint. |
+| `sentinel sidechannel` | Detects cache side-channel attacks. Options: `--selftest`, `--verbose`, `--mpki N`, `--ratio F`, `--windows N`. The dashboard runs it automatically. |
 | `sentinel guard FILE` | Checks text for secrets, injection tricks and dangerous commands. Use `-` for stdin, `--redact` to mask secrets. |
 
 Full details, options and examples are in the **[documentation](https://aizen-hado.github.io/sentinel-site/docs.html)**.
@@ -79,6 +81,7 @@ Full details, options and examples are in the **[documentation](https://aizen-ha
 - **New programs:** the kernel's process-events interface tells Sentinel the moment any program starts, so nothing short-lived slips past a polling loop.
 - **New connections:** a tiny eBPF program inside the kernel reports each connection with the exact program behind it, even if it is dropped within a millisecond.
 - **File changes:** inotify reports writes as they happen. Encryption is spotted because encrypted data looks statistically random; zips, images, videos and PDFs are recognised so they do not cause false alarms.
+- **Cache spying:** `perf_event_open` hardware counters (instructions, cache lookups, cache misses) for the busiest threads. A thread that stays far above normal for several seconds in a row is reported.
 - **Without root:** Sentinel says so and falls back to checking twice a second.
 
 ## Safe by design
@@ -97,7 +100,7 @@ Full details, options and examples are in the **[documentation](https://aizen-ha
 
 ## Honest limits
 
-Sentinel uses simple, explainable rules, so a determined attacker can get around it, and very short-lived activity can be missed without root. Only TCP connections are traced. It is a sharp extra layer, **not a replacement for an antivirus** or for keeping your system updated.
+Sentinel uses simple, explainable rules, so a determined attacker can get around it, and very short-lived activity can be missed without root. Only TCP connections are traced. Cache side-channel detection is a heuristic that needs real hardware performance counters, so it is off inside most virtual machines, and heavy memory benchmarks can resemble an attack. It is a sharp extra layer, **not a replacement for an antivirus** or for keeping your system updated.
 
 ## Uninstall
 
