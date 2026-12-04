@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel docs</title>
+<meta name="description" content="How to install, use and remove Sentinel, with every command explained.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap doc">
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><circle cx="12" cy="11" r="2.6"/></svg>Sentinel</a>
+    <span class="sp"></span>
+    <a class="l" href="index.html#download">Download</a>
+    <a class="l" href="docs.html" aria-current="page">Docs</a>
+  </nav>
+
+  <h1 style="font-size:clamp(34px,7vw,48px);margin-top:24px">Documentation</h1>
+  <p class="lead">Everything you need to install, use and remove Sentinel.</p>
+
+  <div class="toc">
+    <b>On this page</b>
+    <a href="#requirements">Requirements</a>
+    <a href="#install">Install</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#watch">watch</a>
+    <a href="#fw">fw</a>
+    <a href="#canary">canary</a>
+    <a href="#guard">guard</a>
+    <a href="#how">How it works</a>
+    <a href="#trouble">Troubleshooting</a>
+    <a href="#remove">Uninstall</a>
+  </div>
+
+  <h2 id="requirements">Requirements</h2>
+  <ul class="plain">
+    <li><b>Linux on 64-bit Intel or AMD.</b> Other systems, including Windows, macOS and ARM, are not supported yet.</li>
+    <li><b>Root access (<code>sudo</code>)</b> for instant detection. Without it Sentinel still works, but checks twice a second and cannot see other users' programs.</li>
+    <li><b>Linux 5.8 or newer with tracefs mounted</b> for instant connection detection. Most distributions mount it already.</li>
+    <li>Nothing else. It is one file with no libraries to install.</li>
+  </ul>
+
+  <h2 id="install">Install</h2>
+  <div class="cmd"><code data-tpl="curl -fsSLO {BASE}/downloads/sentinel-linux-x86_64
+curl -fsSL {BASE}/downloads/sentinel-linux-x86_64.sha256 | sha256sum -c
+sudo install -m 755 sentinel-linux-x86_64 /usr/local/bin/sentinel
+sentinel --version">curl -fsSLO https://YOUR-SITE-ADDRESS/downloads/sentinel-linux-x86_64
+curl -fsSL https://YOUR-SITE-ADDRESS/downloads/sentinel-linux-x86_64.sha256 | sha256sum -c
+sudo install -m 755 sentinel-linux-x86_64 /usr/local/bin/sentinel
+sentinel --version</code><button type="button">Copy</button></div>
+  <p>The checksum line must print <code>OK</code>. The last line should print <code>sentinel 0.2.0</code>.</p>
+
+  <h2 id="dashboard">Dashboard</h2>
+  <div class="cmd"><code>sudo sentinel dashboard --canary ~/Documents</code><button type="button">Copy</button></div>
+  <p>Open <code>http://127.0.0.1:7777</code>. Leave the terminal running, and press Ctrl-C to stop. It starts all the monitors for you, so you do not need to run <code>watch</code> separately.</p>
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr><td><code>--port N</code></td><td>Use another port. Default 7777.</td></tr>
+    <tr><td><code>--canary DIR</code></td><td>Also guard a folder against ransomware. Repeat it for more folders. Run <code>canary init</code> on the folder first.</td></tr>
+    <tr><td><code>--strict</code></td><td>Flag every program that is not on your allowlist the first time it connects to the internet.</td></tr>
+  </table>
+  <p>The page shows an all-clear or needs-attention banner, live activity, which programs are talking to the internet, the folders under watch, and a box to check text for secrets and tricks. It is reachable from your own computer only.</p>
+
+  <h2 id="watch">watch</h2>
+  <p>Reports every new program and every new outgoing connection, and raises an alert for anything suspicious, with the reason.</p>
+  <div class="cmd"><code>sudo sentinel watch</code><button type="button">Copy</button></div>
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr><td><code>--quiet</code></td><td>Show alerts only, hide routine activity.</td></tr>
+    <tr><td><code>--strict</code></td><td>Also flag programs that are not on your allowlist.</td></tr>
+    <tr><td><code>--interval MS</code></td><td>How often to scan when instant detection is not available. Default 500.</td></tr>
+  </table>
+  <h3>What counts as suspicious</h3>
+  <ul class="plain">
+    <li>A program running from <code>/tmp</code>, <code>/dev/shm</code> or <code>/var/tmp</code>.</li>
+    <li>A program whose file was deleted after it started.</li>
+    <li>Names or arguments that match known crypto miners and backdoor tools.</li>
+    <li>Command lines that look like a reverse shell, or that download and pipe straight into a shell.</li>
+    <li>Connections to ports often used by backdoors and mining pools: 1337, 3333, 4444, 5555, 9001, 14444 and 31337.</li>
+  </ul>
+
+  <h2 id="fw">fw</h2>
+  <p>Shows which programs are talking to which servers, and manages your allowlist.</p>
+  <div class="cmd"><code>sudo sentinel fw report
+sentinel fw allow firefox ssh
+sentinel fw nft 203.0.113.9</code><button type="button">Copy</button></div>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>fw report</code></td><td>Lists open connections by program. Run with <code>sudo</code> to see every user's programs.</td></tr>
+    <tr><td><code>fw allow APP...</code></td><td>Adds programs to your allowlist, used by <code>--strict</code>.</td></tr>
+    <tr><td><code>fw nft IP...</code></td><td>Prints firewall rules that block those addresses. It never applies them. Read them, then apply with <code>sudo nft -f FILE</code> if you agree.</td></tr>
+  </table>
+
+  <h2 id="canary">canary</h2>
+  <p>Ransomware protection for a folder. It hides decoy files in the folder and watches for anything touching them, for lots of files changing at once, and for files that suddenly look encrypted. Normal compressed files such as zips, images, videos and PDFs are recognised and do not cause false alarms.</p>
+  <div class="cmd"><code>sentinel canary init ~/Documents
+sudo sentinel canary watch ~/Documents
+sentinel canary check ~/Documents</code><button type="button">Copy</button></div>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>canary init DIR</code></td><td>Creates three decoy files and saves a fingerprint of every file in the folder. Run it once, as your normal user.</td></tr>
+    <tr><td><code>canary watch DIR</code></td><td>Watches the folder and alerts the moment something looks wrong.</td></tr>
+    <tr><td><code>canary check DIR</code></td><td>Compares the folder with the saved fingerprint and lists changed, new and missing files.</td></tr>
+  </table>
+  <table>
+    <tr><th>Option for <code>watch</code></th><th>What it does</th></tr>
+    <tr><td><code>--freeze</code></td><td>When it raises an alert, pause the program that is writing the files. You can resume it with <code>kill -CONT PID</code> or stop it with <code>kill -9 PID</code>. It can only find a program that still has the file open.</td></tr>
+    <tr><td><code>--mass N</code></td><td>Alert when N files change within 10 seconds. Default 20.</td></tr>
+  </table>
+
+  <h2 id="guard">guard</h2>
+  <p>Checks text for passwords and API keys, prompt-injection tricks, and dangerous commands. Use it before you paste something into an AI tool or run a command you copied from a website. It never prints a secret in full.</p>
+  <div class="cmd"><code>sentinel guard notes.txt
+sentinel guard notes.txt --redact
+cat reply.txt | sentinel guard -</code><button type="button">Copy</button></div>
+  <ul class="plain">
+    <li><b>Secrets:</b> AWS keys, GitHub and Slack tokens, private keys, <code>sk-</code> style API keys, JWTs, and lines like <code>password = ...</code>.</li>
+    <li><b>Tricks:</b> "ignore all previous instructions", attempts to read hidden prompts, role hijacks, hidden zero-width characters, and instructions to send data to a web address.</li>
+    <li><b>Dangerous commands:</b> <code>rm -rf /</code>, download-and-run, decode-and-run, fork bombs, raw disk writes, and recursive <code>chmod 777</code>.</li>
+  </ul>
+  <p><code>--redact</code> prints the text with every secret replaced by <code>[REDACTED]</code>. For scripts, the exit code is 0 when the text is clean, 1 when something was found, and 2 if the input could not be read.</p>
+
+  <h2 id="how">How it works</h2>
+  <ul class="plain">
+    <li><b>New programs:</b> with root, the kernel tells Sentinel the instant any program starts, so even one that runs for a few milliseconds is seen.</li>
+    <li><b>New connections:</b> with root, a tiny program inside the kernel reports every new connection together with the exact program that made it, even ones that are abandoned within a millisecond.</li>
+    <li><b>File changes:</b> the kernel notifies Sentinel as files are written. Encryption is spotted because encrypted data looks completely random.</li>
+    <li><b>Without root:</b> Sentinel says so and falls back to checking twice a second.</li>
+  </ul>
+  <p>Settings, the allowlist and folder fingerprints are stored in <code>~/.sentinel</code> of the user running Sentinel. With <code>sudo</code> that is usually root's folder. Set <code>SENTINEL_HOME</code> to a folder of your choice if you want one shared location.</p>
+
+  <h2 id="trouble">Troubleshooting</h2>
+  <details><summary>It says "eBPF unavailable (tracefs not found)"</summary>
+    <p>The kernel's tracing folder is not mounted. Run <code>sudo mount -t tracefs nodev /sys/kernel/tracing</code> and start Sentinel again. Until then it checks connections twice a second instead of instantly.</p></details>
+  <details><summary>It says "Operation not permitted"</summary>
+    <p>Instant detection needs administrator rights. Start it with <code>sudo</code>.</p></details>
+  <details><summary>"cannot listen on 127.0.0.1:7777"</summary>
+    <p>Something else is using that port. Pick another one, for example <code>sudo sentinel dashboard --port 8088</code>.</p></details>
+  <details><summary>"decoys missing - run canary init DIR first"</summary>
+    <p>Run <code>sentinel canary init FOLDER</code> once for that folder, then start the watch or the dashboard again.</p></details>
+  <details><summary>The dashboard says "Lost contact"</summary>
+    <p>Sentinel has stopped. Look at the terminal where you started it, and start it again.</p></details>
+  <details><summary>I get an alert for something I trust</summary>
+    <p>Alerts explain their reason. A program running from <code>/tmp</code> is unusual but sometimes legitimate, such as an installer. Check what it is before you decide, and use <code>fw allow</code> for apps you trust.</p></details>
+
+  <h2 id="remove">Uninstall</h2>
+  <div class="cmd"><code>sudo rm /usr/local/bin/sentinel
+rm -rf ~/.sentinel</code><button type="button">Copy</button></div>
+  <p>If you used <code>canary init</code>, also delete the three decoy files it left in each folder: <code>_IMPORTANT_passwords.txt</code>, <code>_tax_records_backup.txt</code> and <code>_do_not_delete.txt</code>. If you ran Sentinel with <code>sudo</code>, remove <code>/root/.sentinel</code> as well.</p>
+
+  <div class="note"><b>Honest limits.</b> Sentinel uses simple rules, so a determined attacker can get around it, and very short-lived activity can be missed without root. It does not replace an antivirus.</div>
+
+  <footer>
+    <span>© 2026 Yashsingh Chauhan</span>
+    <span class="sp"></span>
+    <a href="index.html">Home</a>
+    <a href="index.html#download">Download</a>
+  </footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

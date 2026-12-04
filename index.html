@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel: lightweight security for Linux</title>
+<meta name="description" content="A small program that watches your Linux computer for miners, reverse shells, ransomware and leaked secrets, and explains every alert in plain language. Free download.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><circle cx="12" cy="11" r="2.6"/></svg>Sentinel</a>
+    <span class="sp"></span>
+    <a class="l" href="#download">Download</a>
+    <a class="l" href="docs.html">Docs</a>
+  </nav>
+
+  <h1>Sentinel</h1>
+  <p class="lead">Lightweight security for Linux. It watches for miners, reverse shells, ransomware and leaked secrets, and tells you why in plain language.</p>
+  <div class="btns">
+    <a class="btn pri" href="downloads/sentinel-linux-x86_64" download>Download for Linux (3.3 MB)</a>
+    <a class="btn" href="docs.html">Read the docs</a>
+  </div>
+  <p class="meta">Version 0.2.0 · Linux, 64-bit Intel/AMD</p>
+  <p class="meta" style="margin-top:2px">SHA-256 <code id="sum">loading…</code></p>
+
+  <h2>What it does</h2>
+  <div class="item">
+    <h3>Shows everything on one page</h3>
+    <p>A dashboard says "All clear" or "Needs your attention", lists what happened, and shows which programs are talking to the internet. It opens only on your own computer.</p>
+  </div>
+  <div class="item">
+    <h3>Catches bad programs the instant they start</h3>
+    <p>Crypto miners, reverse shells, programs hiding in temp folders, and connections to backdoor ports, even ones that last only a few milliseconds.</p>
+  </div>
+  <div class="item">
+    <h3>Spots ransomware early</h3>
+    <p>Hidden decoy files and change detection. If files start getting encrypted, it alerts you and can pause the program doing it.</p>
+  </div>
+  <div class="item">
+    <h3>Checks text before you paste it</h3>
+    <p>Finds passwords, API keys, prompt-injection tricks and dangerous commands in anything you are about to send to an AI tool or run.</p>
+  </div>
+
+  <h2 id="download">Get started</h2>
+  <ol class="steps">
+    <li>
+      <h3>Download and check it</h3>
+      <div class="cmd"><code data-tpl="curl -fsSLO {BASE}/downloads/sentinel-linux-x86_64
+curl -fsSL {BASE}/downloads/sentinel-linux-x86_64.sha256 | sha256sum -c">curl -fsSLO https://YOUR-SITE-ADDRESS/downloads/sentinel-linux-x86_64
+curl -fsSL https://YOUR-SITE-ADDRESS/downloads/sentinel-linux-x86_64.sha256 | sha256sum -c</code><button type="button">Copy</button></div>
+      <p class="mut">The second line should print <code>sentinel-linux-x86_64: OK</code>. If it does not, do not run the file.</p>
+    </li>
+    <li>
+      <h3>Install it</h3>
+      <div class="cmd"><code>sudo install -m 755 sentinel-linux-x86_64 /usr/local/bin/sentinel</code><button type="button">Copy</button></div>
+    </li>
+    <li>
+      <h3>Protect a folder <span class="mut" style="font-weight:400">(optional, recommended)</span></h3>
+      <div class="cmd"><code>sentinel canary init ~/Documents</code><button type="button">Copy</button></div>
+      <p class="mut">Adds three hidden decoy files and remembers what is in the folder.</p>
+    </li>
+    <li>
+      <h3>Open the dashboard</h3>
+      <div class="cmd"><code>sudo sentinel dashboard --canary ~/Documents</code><button type="button">Copy</button></div>
+      <p class="mut">Then open <code>http://127.0.0.1:7777</code> in your browser. Leave the terminal running.</p>
+    </li>
+  </ol>
+
+  <h2>Is it safe?</h2>
+  <ul class="plain">
+    <li><b>It only watches.</b> The one action it can take is pausing a program, and only if you ask, and you can undo it.</li>
+    <li><b>Nothing leaves your computer.</b> No account, no cloud, no tracking.</li>
+    <li><b>The dashboard is private.</b> Only your own computer can open it.</li>
+    <li><b>It is one file</b> with no installer and no background service. Delete it and it is gone.</li>
+  </ul>
+  <div class="note"><b>Honest limits.</b> Sentinel uses simple rules, so a determined attacker can get around it. Use it next to an antivirus, not instead of one. It works on 64-bit Intel/AMD Linux only.</div>
+
+  <footer>
+    <span>© 2026 Yashsingh Chauhan</span>
+    <span class="sp"></span>
+    <a href="docs.html">Docs</a>
+    <a href="downloads/sentinel-linux-x86_64.sha256">Checksum</a>
+  </footer>
+</div>
+<script src="site.js"></script>
+<script>
+// Show the real checksum from the file, so the page and the download cannot drift apart.
+fetch("downloads/sentinel-linux-x86_64.sha256").then(function(r){return r.text()}).then(function(t){
+  var h=t.trim().split(/\s+/)[0]; if(/^[0-9a-f]{64}$/.test(h)) document.getElementById("sum").textContent=h;
+}).catch(function(){document.getElementById("sum").textContent="see the checksum file"});
+</script>
+</body>
+</html>
