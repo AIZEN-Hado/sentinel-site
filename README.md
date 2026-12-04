@@ -22,7 +22,7 @@
 
 Sentinel watches your machine for the things that actually hurt: unknown programs starting, programs quietly phoning home, ransomware encrypting your files, and secrets or tricks hiding in text you are about to give to an AI. It explains every alert in plain language and shows it all on a simple dashboard in your browser.
 
-> Antivirus suites are heavy, slow and opaque. Sentinel is a single ~2 MB program that does a few things well and tells you exactly why it raised an alert.
+> Antivirus suites are heavy, slow and opaque. Sentinel is a single ~3 MB program that does a few things well and tells you exactly why it raised an alert.
 
 ## What it does
 
